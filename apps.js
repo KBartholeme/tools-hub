@@ -19,6 +19,11 @@
       name: { de: "Family OS", en: "Family OS" }, cat: { de: "Familie", en: "Family" },
       text: { de: "Unser Familien-Betriebssystem: Kinder & Entwicklung, Woche, Haushalt, Team & Rituale, Papierkram, Gesundheit, Ziele und die Familienkasse als Finanzen.",
               en: "Our family operating system: kids & development, week, home, team & rituals, paperwork, health, goals and the Familienkasse for money." } },
+    { id: "dankbarkeit", url: "https://family-os-kappa-eight.vercel.app/dankbarkeit/", isNew: true,
+      icon: tile("#dbfb5f", '<path d="M50 76 C30 62 22 52 22 41 C22 32 29 26 37 26 C43 26 47 29 50 34 C53 29 57 26 63 26 C71 26 78 32 78 41 C78 52 70 62 50 76 Z" fill="#0e0e10"/>'),
+      name: { de: "Dankbarkeit", en: "Gratitude" }, cat: { de: "Achtsamkeit", en: "Mindfulness" },
+      text: { de: "Mein Dankbarkeitstagebuch: jeden Tag drei Dinge. Mit Rückblick, Suche und Erinnerungen – auch aus der Fitness-App beschreibbar.",
+              en: "My gratitude journal: three things a day. With history, search and memories – also writable from the fitness app." } },
     { id: "familienkasse", url: "https://familienkasse-nine.vercel.app", isNew: true, icon: emoji("🪙"),
       name: { de: "Familienkasse", en: "Familienkasse" }, cat: { de: "Finanzen", en: "Finance" },
       text: { de: "Unsere Familienfinanzen auf einen Blick: Rückblick, Planung, Fixkosten, Potenziale und Vermögen. Gemeinsam planen, Erfolge sehen.",
@@ -45,7 +50,6 @@
   const lang = () => ((document.documentElement.lang || "de").startsWith("en") ? "en" : "de");
   const T = { de: { title: "Meine Apps", open: "Apps wechseln", here: "Hier", all: "Alle Tools ansehen" },
               en: { title: "My apps", open: "Switch apps", here: "Here", all: "See all tools" } };
-  const originOf = u => { try { return new URL(u).origin; } catch { return ""; } };
 
   const CSS = `
 :host { display: inline-flex; flex: none; --fg: #0e0e10; --muted: #5f5b60; --line: #dcd8db; --surface: #fafafa; --surface-2: #efedee; --lime: #dbfb5f; }
@@ -83,13 +87,15 @@ a.app[aria-current="page"] { background: var(--surface-2); }
     }
     build() {
       const root = this.attachShadow({ mode: "open" });
-      const l = lang(), t = T[l], here = location.origin;
+      const l = lang(), t = T[l], here = location.origin + location.pathname;
+      const norm = u => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return ""; } };
+      const current = APPS.filter(a => here.startsWith(norm(a.url))).sort((a, b) => norm(b.url).length - norm(a.url).length)[0];
       root.innerHTML = `<style>${CSS}</style>
         <button class="trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="${t.open}" title="${t.open}">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${[5, 12, 19].map(y => [5, 12, 19].map(x => `<circle cx="${x}" cy="${y}" r="2.2"/>`).join("")).join("")}</svg></button>
         <div class="panel" role="dialog" aria-label="${t.title}" hidden>
           <div class="head">${t.title}</div>
-          ${APPS.map(a => { const cur = originOf(a.url) === here;
+          ${APPS.map(a => { const cur = a === current;
             return `<a class="app" href="${a.url}" ${cur ? 'aria-current="page"' : ""}><span class="ic">${a.icon}</span><span class="tx"><b>${a.name[l]}</b><span>${a.cat[l]}</span></span>${cur ? `<span class="here">${t.here}</span>` : ""}</a>`; }).join("")}
           <a class="foot" href="${HUB}">${t.all} →</a></div>`;
       const btn = root.querySelector(".trigger"), panel = root.querySelector(".panel");
