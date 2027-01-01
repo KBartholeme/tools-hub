@@ -60,7 +60,7 @@
   // in localStorage ab. Das blendet nur den Link aus, die Daten schützt Row Level Security.
   const PRIVATE = [
     { id: "freunde", key: "apps.freunde", session: "sb-zcknqcedrxfromgdxhrd-auth-token", url: "https://family-os-kappa-eight.vercel.app/freunde/",
-      icon: tile("#dbfb5f", '<g fill="none" stroke="#0e0e10" stroke-width="5" stroke-linecap="round"><circle cx="38" cy="40" r="10"/><circle cx="64" cy="43" r="8"/><path d="M20 72c0-11 8-17 18-17s18 6 18 17M63 58c10 0 17 5 17 14"/></g>'),
+      icon: tile("#dbfb5f", '<circle cx="32.5" cy="24" r="10.5" fill="#0e0e10"/><circle cx="67.5" cy="24" r="10.5" fill="#fff"/><path d="M50 86 C31 73 15 64 15 52.5 A17.5 15.5 0 0 1 50 52.5 Z" fill="#0e0e10"/><path d="M50 86 C69 73 85 64 85 52.5 A17.5 15.5 0 0 0 50 52.5 Z" fill="#fff"/>'),
       name: { de: "Meine Leute", en: "My people" }, cat: { de: "Privat", en: "Private" },
       text: { de: "Mit Freunden und Familie in Kontakt bleiben: eine Person pro Woche, mit Karte und Suche.", en: "Staying in touch with friends and family: one person a week, with map and search." } },
   ];
