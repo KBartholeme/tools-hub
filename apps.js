@@ -55,6 +55,16 @@
   ];
   window.ToolsHub = { HUB, APPS };
 
+  // Private Apps: stehen nicht in der Übersicht und erscheinen im Umschalter nur, wenn das freigegebene
+  // Konto im Browser angemeldet ist. Die App selbst legt dafür nach der Prüfung in der Datenbank die Konto-ID
+  // in localStorage ab. Das blendet nur den Link aus, die Daten schützt Row Level Security.
+  const PRIVATE = [
+    { id: "freunde", key: "apps.freunde", session: "sb-zcknqcedrxfromgdxhrd-auth-token", url: "https://family-os-kappa-eight.vercel.app/freunde/",
+      icon: tile("#dbfb5f", '<g fill="none" stroke="#0e0e10" stroke-width="5" stroke-linecap="round"><circle cx="38" cy="40" r="10"/><circle cx="64" cy="43" r="8"/><path d="M20 72c0-11 8-17 18-17s18 6 18 17M63 58c10 0 17 5 17 14"/></g>'),
+      name: { de: "Freunde", en: "Friends" }, cat: { de: "Privat", en: "Private" } },
+  ];
+  const allowed = a => { try { const id = localStorage.getItem(a.key); return !!id && JSON.parse(localStorage.getItem(a.session)).user.id === id; } catch { return false; } };
+
   if (!window.customElements || customElements.get("app-switcher")) return;
 
   const lang = () => ((document.documentElement.lang || "de").startsWith("en") ? "en" : "de");
@@ -77,6 +87,7 @@
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
 .head { font: 600 .7rem/1 inherit; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 10px; }
 a.app { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 16px; color: inherit; text-decoration: none; }
+a.app[hidden] { display: none; }
 a.app:hover { background: var(--surface-2); }
 a.app[aria-current="page"] { background: var(--surface-2); }
 .ic { width: 40px; height: 40px; flex: none; border-radius: 12px; overflow: hidden; display: block; }
@@ -99,23 +110,25 @@ a.app[aria-current="page"] { background: var(--surface-2); }
       const root = this.attachShadow({ mode: "open" });
       const l = lang(), t = T[l], here = location.origin + location.pathname;
       const norm = u => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return ""; } };
-      const current = APPS.filter(a => here.startsWith(norm(a.url))).sort((a, b) => norm(b.url).length - norm(a.url).length)[0];
+      const list = [...APPS, ...PRIVATE];
+      const current = list.filter(a => here.startsWith(norm(a.url))).sort((a, b) => norm(b.url).length - norm(a.url).length)[0];
       root.innerHTML = `<style>${CSS}</style>
         <button class="trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="${t.open}" title="${t.open}">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${[5, 12, 19].map(y => [5, 12, 19].map(x => `<circle cx="${x}" cy="${y}" r="2.2"/>`).join("")).join("")}</svg></button>
         <div class="panel" role="dialog" aria-label="${t.title}" hidden>
           <div class="head">${t.title}</div>
-          ${APPS.map(a => { const cur = a === current;
-            return `<a class="app" href="${a.url}" ${cur ? 'aria-current="page"' : ""}><span class="ic">${a.icon}</span><span class="tx"><b>${a.name[l]}</b><span>${a.cat[l]}</span></span>${cur ? `<span class="here">${t.here}</span>` : ""}</a>`; }).join("")}
+          ${list.map(a => { const cur = a === current;
+            return `<a class="app" href="${a.url}" ${a.key ? `data-private="${a.id}" hidden` : ""} ${cur ? 'aria-current="page"' : ""}><span class="ic">${a.icon}</span><span class="tx"><b>${a.name[l]}</b><span>${a.cat[l]}</span></span>${cur ? `<span class="here">${t.here}</span>` : ""}</a>`; }).join("")}
           <a class="foot" href="${HUB}">${t.all} →</a></div>`;
       const btn = root.querySelector(".trigger"), panel = root.querySelector(".panel");
       const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
       const open = () => {
+        PRIVATE.forEach(a => { panel.querySelector(`[data-private="${a.id}"]`).hidden = !allowed(a); });
         const r = btn.getBoundingClientRect();
         panel.style.top = `${Math.round(r.bottom + 8)}px`;
         panel.style.left = `${Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(320, innerWidth - 24) - 12)))}px`;
         panel.hidden = false; btn.setAttribute("aria-expanded", "true");
-        (panel.querySelector('a.app:not([aria-current])') || panel.querySelector("a"))?.focus({ preventScroll: true });
+        (panel.querySelector('a.app:not([aria-current]):not([hidden])') || panel.querySelector("a"))?.focus({ preventScroll: true });
       };
       btn.addEventListener("click", e => { e.stopPropagation(); panel.hidden ? open() : close(); });
       root.querySelectorAll("a.app[aria-current]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); close(); }));
