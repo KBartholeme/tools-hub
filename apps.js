@@ -61,7 +61,7 @@
   const PRIVATE = [
     { id: "freunde", key: "apps.freunde", session: "sb-zcknqcedrxfromgdxhrd-auth-token", url: "https://family-os-kappa-eight.vercel.app/freunde/",
       icon: tile("#dbfb5f", '<g fill="none" stroke="#0e0e10" stroke-width="5" stroke-linecap="round"><circle cx="38" cy="40" r="10"/><circle cx="64" cy="43" r="8"/><path d="M20 72c0-11 8-17 18-17s18 6 18 17M63 58c10 0 17 5 17 14"/></g>'),
-      name: { de: "Freunde", en: "Friends" }, cat: { de: "Privat", en: "Private" } },
+      name: { de: "Meine Leute", en: "My people" }, cat: { de: "Privat", en: "Private" } },
   ];
   const allowed = a => { try { const id = localStorage.getItem(a.key); return !!id && JSON.parse(localStorage.getItem(a.session)).user.id === id; } catch { return false; } };
 
