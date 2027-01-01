@@ -34,6 +34,10 @@
       name: { de: "Journal", en: "Journal" }, cat: { de: "Achtsamkeit", en: "Mindfulness" },
       text: { de: "Freies Schreiben zu allem, was gerade da ist – mit Anregungen nach Themen. Auch in der Fitness-App.",
               en: "Free writing about whatever is on your mind, with prompts by topic. Also in the fitness app." } },
+    { id: "freunde", url: "https://family-os-kappa-eight.vercel.app/freunde/", isNew: true,
+      icon: tile("#dbfb5f", '<circle cx="32.5" cy="24" r="10.5" fill="#0e0e10"/><circle cx="67.5" cy="24" r="10.5" fill="#fff"/><path d="M50 86 C31 73 15 64 15 52.5 A17.5 15.5 0 0 1 50 52.5 Z" fill="#0e0e10"/><path d="M50 86 C69 73 85 64 85 52.5 A17.5 15.5 0 0 0 50 52.5 Z" fill="#fff"/>'),
+      name: { de: "Meine Leute", en: "My people" }, cat: { de: "Privat", en: "Private" },
+      text: { de: "Mit Freunden und Familie in Kontakt bleiben: eine Person pro Woche, mit Karte und Suche.", en: "Staying in touch with friends and family: one person a week, with map and search." } },
     { id: "familienkasse", url: "https://familienkasse-nine.vercel.app", isNew: true, icon: emoji("🪙"),
       name: { de: "Familienkasse", en: "Familienkasse" }, cat: { de: "Finanzen", en: "Finance" },
       text: { de: "Unsere Familienfinanzen auf einen Blick: Rückblick, Planung, Fixkosten, Potenziale und Vermögen. Gemeinsam planen, Erfolge sehen.",
@@ -53,19 +57,7 @@
       name: { de: "Grevo", en: "Grevo" }, cat: { de: "Produktivität", en: "Productivity" },
       text: { de: "Erfolge, Ziele und Kudos festhalten. Mit Jahresrückblick fürs Mitarbeitergespräch.", en: "Capture wins, goals and kudos. With a yearly review for your performance talk." } },
   ];
-  window.ToolsHub = { HUB, APPS, PRIVATE: [] };
-
-  // Private Apps: stehen nicht in der Übersicht und erscheinen im Umschalter nur, wenn das freigegebene
-  // Konto im Browser angemeldet ist. Die App selbst legt dafür nach der Prüfung in der Datenbank die Konto-ID
-  // in localStorage ab. Das blendet nur den Link aus, die Daten schützt Row Level Security.
-  const PRIVATE = [
-    { id: "freunde", key: "apps.freunde", session: "sb-zcknqcedrxfromgdxhrd-auth-token", url: "https://family-os-kappa-eight.vercel.app/freunde/",
-      icon: tile("#dbfb5f", '<circle cx="32.5" cy="24" r="10.5" fill="#0e0e10"/><circle cx="67.5" cy="24" r="10.5" fill="#fff"/><path d="M50 86 C31 73 15 64 15 52.5 A17.5 15.5 0 0 1 50 52.5 Z" fill="#0e0e10"/><path d="M50 86 C69 73 85 64 85 52.5 A17.5 15.5 0 0 0 50 52.5 Z" fill="#fff"/>'),
-      name: { de: "Meine Leute", en: "My people" }, cat: { de: "Privat", en: "Private" },
-      text: { de: "Mit Freunden und Familie in Kontakt bleiben: eine Person pro Woche, mit Karte und Suche.", en: "Staying in touch with friends and family: one person a week, with map and search." } },
-  ];
-  window.ToolsHub.PRIVATE = PRIVATE;
-  const allowed = a => { try { const id = localStorage.getItem(a.key); return !!id && JSON.parse(localStorage.getItem(a.session)).user.id === id; } catch { return false; } };
+  window.ToolsHub = { HUB, APPS };
 
   if (!window.customElements || customElements.get("app-switcher")) return;
 
@@ -89,7 +81,6 @@
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
 .head { font: 600 .7rem/1 inherit; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 10px; }
 a.app { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 16px; color: inherit; text-decoration: none; }
-a.app[hidden] { display: none; }
 a.app:hover { background: var(--surface-2); }
 a.app[aria-current="page"] { background: var(--surface-2); }
 .ic { width: 40px; height: 40px; flex: none; border-radius: 12px; overflow: hidden; display: block; }
@@ -112,27 +103,23 @@ a.app[aria-current="page"] { background: var(--surface-2); }
       const root = this.attachShadow({ mode: "open" });
       const l = lang(), t = T[l], here = location.origin + location.pathname;
       const norm = u => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return ""; } };
-      const list = [...APPS, ...PRIVATE];
-      const current = list.filter(a => here.startsWith(norm(a.url))).sort((a, b) => norm(b.url).length - norm(a.url).length)[0];
+      const current = APPS.filter(a => here.startsWith(norm(a.url))).sort((a, b) => norm(b.url).length - norm(a.url).length)[0];
       root.innerHTML = `<style>${CSS}</style>
         <button class="trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="${t.open}" title="${t.open}">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${[5, 12, 19].map(y => [5, 12, 19].map(x => `<circle cx="${x}" cy="${y}" r="2.2"/>`).join("")).join("")}</svg></button>
         <div class="panel" role="dialog" aria-label="${t.title}" hidden>
           <div class="head">${t.title}</div>
-          ${list.map(a => { const cur = a === current;
-            return `<a class="app" href="${a.url}" ${a.key ? `data-private="${a.id}" hidden` : ""} ${cur ? 'aria-current="page"' : ""}><span class="ic">${a.icon}</span><span class="tx"><b>${a.name[l]}</b><span>${a.cat[l]}</span></span>${cur ? `<span class="here">${t.here}</span>` : ""}</a>`; }).join("")}
+          ${APPS.map(a => { const cur = a === current;
+            return `<a class="app" href="${a.url}" ${cur ? 'aria-current="page"' : ""}><span class="ic">${a.icon}</span><span class="tx"><b>${a.name[l]}</b><span>${a.cat[l]}</span></span>${cur ? `<span class="here">${t.here}</span>` : ""}</a>`; }).join("")}
           <a class="foot" href="${HUB}">${t.all} →</a></div>`;
       const btn = root.querySelector(".trigger"), panel = root.querySelector(".panel");
       const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
       const open = () => {
-        PRIVATE.forEach(a => { panel.querySelector(`[data-private="${a.id}"]`).hidden = !allowed(a); });
-        // Freigegebenes Konto: Die Übersicht merkt sich über #privat, auf diesem Gerät auch private Apps zu zeigen
-        if (PRIVATE.some(allowed)) panel.querySelector(".foot").href = HUB + "/#privat";
         const r = btn.getBoundingClientRect();
         panel.style.top = `${Math.round(r.bottom + 8)}px`;
         panel.style.left = `${Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(320, innerWidth - 24) - 12)))}px`;
         panel.hidden = false; btn.setAttribute("aria-expanded", "true");
-        (panel.querySelector('a.app:not([aria-current]):not([hidden])') || panel.querySelector("a"))?.focus({ preventScroll: true });
+        (panel.querySelector('a.app:not([aria-current])') || panel.querySelector("a"))?.focus({ preventScroll: true });
       };
       btn.addEventListener("click", e => { e.stopPropagation(); panel.hidden ? open() : close(); });
       root.querySelectorAll("a.app[aria-current]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); close(); }));

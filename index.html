@@ -97,16 +97,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: var(--
 (() => {
   // Neue Tools einfach hier ergänzen. Alle Karten sind gleich (feature: true gäbe eine große schwarze Karte).
   // Die App-Liste steht in apps.js (gleiche Quelle wie der App-Umschalter in allen Apps).
-  // Private Apps nur auf Geräten, auf denen die Übersicht einmal mit #privat geöffnet wurde (#privat-aus blendet sie wieder aus).
-  // Das versteckt nur die Karte. Die Daten schützt die Anmeldung in der App.
-  let priv = false;
-  try {
-    if (location.hash === '#privat') localStorage.setItem('hub:privat', '1');
-    if (location.hash === '#privat-aus') localStorage.removeItem('hub:privat');
-    priv = localStorage.getItem('hub:privat') === '1';
-  } catch (e) { priv = location.hash === '#privat'; }
-  if (location.hash.startsWith('#privat')) history.replaceState(null, '', location.pathname);
-  const TOOLS = [...(window.ToolsHub?.APPS || []), ...(priv ? window.ToolsHub?.PRIVATE || [] : [])];
+  const TOOLS = (window.ToolsHub?.APPS || []);
 
   let lang = 'de';
   try { lang = localStorage.getItem('hub:lang') === 'en' ? 'en' : 'de'; } catch (e) {}
