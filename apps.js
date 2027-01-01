@@ -53,7 +53,7 @@
       name: { de: "Grevo", en: "Grevo" }, cat: { de: "Produktivität", en: "Productivity" },
       text: { de: "Erfolge, Ziele und Kudos festhalten. Mit Jahresrückblick fürs Mitarbeitergespräch.", en: "Capture wins, goals and kudos. With a yearly review for your performance talk." } },
   ];
-  window.ToolsHub = { HUB, APPS };
+  window.ToolsHub = { HUB, APPS, PRIVATE: [] };
 
   // Private Apps: stehen nicht in der Übersicht und erscheinen im Umschalter nur, wenn das freigegebene
   // Konto im Browser angemeldet ist. Die App selbst legt dafür nach der Prüfung in der Datenbank die Konto-ID
@@ -61,8 +61,10 @@
   const PRIVATE = [
     { id: "freunde", key: "apps.freunde", session: "sb-zcknqcedrxfromgdxhrd-auth-token", url: "https://family-os-kappa-eight.vercel.app/freunde/",
       icon: tile("#dbfb5f", '<g fill="none" stroke="#0e0e10" stroke-width="5" stroke-linecap="round"><circle cx="38" cy="40" r="10"/><circle cx="64" cy="43" r="8"/><path d="M20 72c0-11 8-17 18-17s18 6 18 17M63 58c10 0 17 5 17 14"/></g>'),
-      name: { de: "Meine Leute", en: "My people" }, cat: { de: "Privat", en: "Private" } },
+      name: { de: "Meine Leute", en: "My people" }, cat: { de: "Privat", en: "Private" },
+      text: { de: "Mit Freunden und Familie in Kontakt bleiben: eine Person pro Woche, mit Karte und Suche.", en: "Staying in touch with friends and family: one person a week, with map and search." } },
   ];
+  window.ToolsHub.PRIVATE = PRIVATE;
   const allowed = a => { try { const id = localStorage.getItem(a.key); return !!id && JSON.parse(localStorage.getItem(a.session)).user.id === id; } catch { return false; } };
 
   if (!window.customElements || customElements.get("app-switcher")) return;
@@ -124,6 +126,8 @@ a.app[aria-current="page"] { background: var(--surface-2); }
       const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
       const open = () => {
         PRIVATE.forEach(a => { panel.querySelector(`[data-private="${a.id}"]`).hidden = !allowed(a); });
+        // Freigegebenes Konto: Die Übersicht merkt sich über #privat, auf diesem Gerät auch private Apps zu zeigen
+        if (PRIVATE.some(allowed)) panel.querySelector(".foot").href = HUB + "/#privat";
         const r = btn.getBoundingClientRect();
         panel.style.top = `${Math.round(r.bottom + 8)}px`;
         panel.style.left = `${Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(320, innerWidth - 24) - 12)))}px`;
